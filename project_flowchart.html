@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CertVerify Pro — System Flowchart</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #f8f9fb;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px;
+  }
+
+  .toolbar {
+    position: fixed;
+    top: 16px;
+    right: 24px;
+    z-index: 100;
+    display: flex;
+    gap: 12px;
+  }
+  .toolbar button {
+    background: linear-gradient(135deg, #4f46e5, #7c3aed);
+    color: #fff;
+    border: none;
+    padding: 12px 28px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(79,70,229,0.35);
+    transition: transform .15s, box-shadow .15s;
+    font-family: 'Inter', sans-serif;
+  }
+  .toolbar button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(79,70,229,0.45);
+  }
+
+  /* ===== CANVAS ===== */
+  #flowchart {
+    background: #ffffff;
+    padding: 60px 50px 50px;
+    border-radius: 18px;
+    box-shadow: 0 2px 30px rgba(0,0,0,.06);
+    max-width: 1280px;
+    width: 100%;
+  }
+
+  /* ===== TITLE ===== */
+  .chart-title {
+    text-align: center;
+    margin-bottom: 10px;
+  }
+  .chart-title h1 {
+    font-size: 28px;
+    font-weight: 800;
+    color: #1e1b4b;
+    letter-spacing: -.5px;
+  }
+  .chart-title p {
+    font-size: 13px;
+    color: #6b7280;
+    margin-top: 4px;
+  }
+
+  /* ===== SVG arrows ===== */
+  .connector {
+    display: flex; justify-content: center; padding: 2px 0;
+  }
+
+  /* ===== section rows ===== */
+  .section {
+    margin: 12px 0;
+  }
+  .section-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #94a3b8;
+    margin-bottom: 8px;
+    padding-left: 4px;
+  }
+
+  /* ===== cards / nodes ===== */
+  .node {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 16px 28px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 14px;
+    color: #fff;
+    text-align: center;
+    position: relative;
+  }
+  .node-icon {
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .node-text { line-height: 1.35; }
+  .node-sub {
+    font-size: 11px;
+    font-weight: 400;
+    opacity: .85;
+    display: block;
+    margin-top: 2px;
+  }
+
+  /* ----- colours ----- */
+  .user-node  { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+  .frontend-node { background: linear-gradient(135deg, #06b6d4, #0891b2); }
+  .api-node   { background: linear-gradient(135deg, #8b5cf6, #6d28d9); }
+  .auth-node  { background: linear-gradient(135deg, #f59e0b, #d97706); }
+  .decision-node {
+    background: linear-gradient(135deg, #ec4899, #be185d);
+    border-radius: 14px;
+    transform: rotate(0deg);
+  }
+  .stage-node {
+    background: #fff;
+    border: 2px solid #e2e8f0;
+    color: #1e293b;
+    padding: 14px 18px;
+    border-radius: 14px;
+    text-align: left;
+    flex: 1;
+  }
+  .stage-node .node-icon { font-size: 22px; }
+  .stage-node .stage-title {
+    font-weight: 700;
+    font-size: 13px;
+    color: #1e293b;
+  }
+  .stage-node .stage-desc {
+    font-size: 11px;
+    font-weight: 400;
+    color: #64748b;
+    margin-top: 2px;
+  }
+  .stage-pass { border-color: #22c55e; }
+  .stage-fail { border-color: #ef4444; }
+  .result-node { padding: 18px 36px; font-size: 15px; font-weight: 700; border-radius: 14px; }
+  .result-real { background: linear-gradient(135deg, #22c55e, #15803d); }
+  .result-fake { background: linear-gradient(135deg, #ef4444, #b91c1c); }
+  .db-node { background: linear-gradient(135deg, #14b8a6, #0d9488); }
+  .persist-node { background: linear-gradient(135deg, #64748b, #475569); }
+
+  /* ===== FLEX helpers ===== */
+  .row { display: flex; gap: 14px; align-items: stretch; }
+  .row > * { flex: 1; }
+  .center-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+  .node-wrap {
+    display: flex;
+    justify-content: center;
+  }
+  .node-wrap .node { min-width: 340px; }
+
+  /* ===== branch lines ===== */
+  .branch-row {
+    display: flex;
+    gap: 40px;
+    justify-content: center;
+    align-items: flex-start;
+    margin-top: 0;
+  }
+  .branch-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+  .branch-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: #22c55e;
+    margin-bottom: 4px;
+  }
+  .branch-label.fail { color: #ef4444; }
+
+  /* ===== pipeline box ===== */
+  .pipeline-box {
+    border: 2px solid #e0e7ff;
+    border-radius: 16px;
+    padding: 20px 24px 16px;
+    background: #f5f3ff;
+    position: relative;
+  }
+  .pipeline-box .pipeline-title {
+    position: absolute;
+    top: -13px;
+    left: 24px;
+    background: #f5f3ff;
+    padding: 0 10px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #6d28d9;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  /* scoring box */
+  .scoring-box {
+    border: 2px solid #fde68a;
+    border-radius: 14px;
+    padding: 16px 20px;
+    background: #fffbeb;
+    text-align: center;
+  }
+  .scoring-box .scoring-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #92400e;
+    margin-bottom: 4px;
+  }
+  .scoring-box .scoring-desc {
+    font-size: 11px;
+    color: #78716c;
+    line-height: 1.5;
+  }
+
+  /* horizontal divider */
+  .hdiv {
+    height: 1px;
+    background: #e2e8f0;
+    margin: 16px 0;
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <button onclick="downloadPNG()">⬇ Download as PNG</button>
+</div>
+
+<div id="flowchart">
+
+  <!-- TITLE -->
+  <div class="chart-title">
+    <h1>CertVerify Pro v2.0 — System Architecture Flowchart</h1>
+    <p>AI-Powered Certificate Authentication Platform for Jharkhand University System</p>
+  </div>
+
+  <div class="hdiv"></div>
+
+  <!-- ========== 1. USER ========== -->
+  <div class="center-col">
+
+    <div class="section" style="width:100%">
+      <div class="section-label">User Interaction Layer</div>
+      <div class="node-wrap"><div class="node user-node">
+        <span class="node-icon">👤</span>
+        <span class="node-text">User / Institution Staff<span class="node-sub">Opens browser → http://localhost:8000</span></span>
+      </div></div>
+    </div>
+
+    <!-- arrow -->
+    <div class="connector"><svg width="2" height="24"><line x1="1" y1="0" x2="1" y2="24" stroke="#cbd5e1" stroke-width="2"/></svg></div>
+    <div class="connector"><svg width="14" height="14"><polygon points="7,14 0,0 14,0" fill="#cbd5e1"/></svg></div>
+
+    <!-- ========== 2. FRONTEND ========== -->
+    <div class="section" style="width:100%">
+      <div class="section-label">Frontend · React 18 SPA (CDN)</div>
+      <div class="row">
+        <div class="node frontend-node">
+          <span class="node-icon">🖥️</span>
+          <span class="node-text">Login / Signup<span class="node-sub">Email + Password + OTP Verification</span></span>
+        </div>
+        <div class="node frontend-node">
+          <span class="node-icon">📤</span>
+          <span class="node-text">Upload Certificate<span class="node-sub">Drag & Drop / File Select</span></span>
+        </div>
+        <div class="node frontend-node">
+          <span class="node-icon">📊</span>
+          <span class="node-text">Dashboard & History<span class="node-sub">View Results, Stats, Profile</span></span>
+        </div>
+        <div class="node frontend-node">
+          <span class="node-icon">🛡️</span>
+          <span class="node-text">Admin Panel<span class="node-sub">User Mgmt, System Stats</span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- arrow -->
+    <div class="connector"><svg width="2" height="24"><line x1="1" y1="0" x2="1" y2="24" stroke="#cbd5e1" stroke-width="2"/></svg></div>
+    <div class="connector" style="margin-bottom:2px"><svg width="14" height="14"><polygon points="7,14 0,0 14,0" fill="#cbd5e1"/></svg></div>
+    <div style="font-size:10px;color:#94a3b8;font-weight:600;letter-spacing:1px;margin-bottom:2px">HTTP / REST API</div>
+
+    <!-- ========== 3. FASTAPI BACKEND ========== -->
+    <div class="section" style="width:100%">
+      <div class="section-label">Backend · FastAPI Server (Python)</div>
+      <div class="row">
+        <div class="node api-node">
+          <span class="node-icon">🔗</span>
+          <span class="node-text">API Routers<span class="node-sub">/api/auth · /api/verify · /api/history · /api/admin · /health</span></span>
+        </div>
+        <div class="node auth-node">
+          <span class="node-icon">🔐</span>
+          <span class="node-text">Auth Middleware<span class="node-sub">JWT Validation · Role-Based Guards</span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- arrow -->
+    <div class="connector"><svg width="2" height="20"><line x1="1" y1="0" x2="1" y2="20" stroke="#cbd5e1" stroke-width="2"/></svg></div>
+    <div class="connector"><svg width="14" height="14"><polygon points="7,14 0,0 14,0" fill="#cbd5e1"/></svg></div>
+
+    <!-- ========== 4. SERVICE LAYER ========== -->
+    <div class="section" style="width:100%">
+      <div class="section-label">Service Layer</div>
+      <div class="row">
+        <div class="node auth-node" style="flex:1">
+          <span class="node-icon">🔑</span>
+          <span class="node-text">Auth Service<span class="node-sub">Bcrypt Hashing · JWT (python-jose)<br>OTP Generation · Refresh Token Rotation</span></span>
+        </div>
+        <div class="node" style="background:linear-gradient(135deg,#a78bfa,#7c3aed);flex:1">
+          <span class="node-icon">📧</span>
+          <span class="node-text">Email Service<span class="node-sub">SMTP / Console OTP Delivery</span></span>
+        </div>
+        <div class="node" style="background:linear-gradient(135deg,#f472b6,#db2777);flex:1.4">
+          <span class="node-icon">🤖</span>
+          <span class="node-text">Verification Service<span class="node-sub">Orchestrates 4-Stage AI Pipeline</span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- arrow to pipeline -->
+    <div class="connector"><svg width="2" height="20"><line x1="1" y1="0" x2="1" y2="20" stroke="#cbd5e1" stroke-width="2"/></svg></div>
+    <div class="connector"><svg width="14" height="14"><polygon points="7,14 0,0 14,0" fill="#cbd5e1"/></svg></div>
+
+    <!-- ========== 5. AI PIPELINE ========== -->
+    <div class="pipeline-box">
+      <span class="pipeline-title">4-Stage AI Verification Pipeline</span>
+      <div style="margin-top: 6px;">
+        <div class="row">
+          <div class="stage-node">
+            <div style="display:flex;align-items:center;gap:8px">
+              <span class="node-icon">🏛️</span>
+              <div>
+                <div class="stage-title">Stage 1 — University Authenticity</div>
+                <div class="stage-desc">Tesseract OCR → Extract text → Fuzzy match against<br><b>jharkhand_universities.csv</b> (score_cutoff ≥ 85)</div>
+              </div>
+            </div>
+          </div>
+          <div class="stage-node">
+            <div style="display:flex;align-items:center;gap:8px">
+              <span class="node-icon">📋</span>
+              <div>
+                <div class="stage-title">Stage 2 — Database Content Check</div>
+                <div class="stage-desc">OCR words → Cross-reference each row in<br><b>student_data_50.csv</b> → best match ≥ 0.60</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div style="height:12px"></div>
+        <div class="row">
+          <div class="stage-node">
+            <div style="display:flex;align-items:center;gap:8px">
+              <span class="node-icon">🤖</span>
+              <div>
+                <div class="stage-title">Stage 3 — AI Visual Analysis</div>
+                <div class="stage-desc">ResNet50 CNN (resnetmodel.keras) → Image 224×224<br>→ predict probability ≥ 0.55 = Real</div>
+              </div>
+            </div>
+          </div>
+          <div class="stage-node">
+            <div style="display:flex;align-items:center;gap:8px">
+              <span class="node-icon">🔐</span>
+              <div>
+                <div class="stage-title">Stage 4 — Structural Integrity</div>
+                <div class="stage-desc">Perceptual Hash (pHash) of uploaded image vs template<br>→ hash distance ≤ 6 = Authentic</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- arrow -->
+    <div class="connector"><svg width="2" height="20"><line x1="1" y1="0" x2="1" y2="20" stroke="#cbd5e1" stroke-width="2"/></svg></div>
+    <div class="connector"><svg width="14" height="14"><polygon points="7,14 0,0 14,0" fill="#cbd5e1"/></svg></div>
+
+    <!-- ========== 6. SCORING ========== -->
+    <div class="scoring-box">
+      <div class="scoring-title">Confidence Scoring & Overall Determination</div>
+      <div class="scoring-desc">
+        Each stage = 25% weight (total 100%) · Stages passed ≥ 3 + (AI ✓ & Hash ✓) → <b>REAL</b> · Otherwise → <b>FAKE</b>
+      </div>
+    </div>
+
+    <!-- arrow -->
+    <div class="connector"><svg width="2" height="20"><line x1="1" y1="0" x2="1" y2="20" stroke="#cbd5e1" stroke-width="2"/></svg></div>
+    <div class="connector"><svg width="14" height="14"><polygon points="7,14 0,0 14,0" fill="#cbd5e1"/></svg></div>
+
+    <!-- ========== 7. DECISION ========== -->
+    <div class="node-wrap">
+      <div class="node decision-node" style="min-width:260px">
+        <span class="node-icon">⚡</span>
+        <span class="node-text">Final Verdict</span>
+      </div>
+    </div>
+
+    <!-- branches -->
+    <div class="connector"><svg width="2" height="16"><line x1="1" y1="0" x2="1" y2="16" stroke="#cbd5e1" stroke-width="2"/></svg></div>
+
+    <div class="branch-row">
+      <div class="branch-col">
+        <div class="branch-label">✓ PASS (≥3 stages)</div>
+        <div class="node result-node result-real">✅ REAL — Authentic Certificate</div>
+      </div>
+      <div class="branch-col">
+        <div class="branch-label fail">✗ FAIL (&lt;3 stages)</div>
+        <div class="node result-node result-fake">❌ FAKE — Forged / Tampered</div>
+      </div>
+    </div>
+
+    <!-- arrow -->
+    <div class="connector" style="margin-top:12px"><svg width="2" height="20"><line x1="1" y1="0" x2="1" y2="20" stroke="#cbd5e1" stroke-width="2"/></svg></div>
+    <div class="connector"><svg width="14" height="14"><polygon points="7,14 0,0 14,0" fill="#cbd5e1"/></svg></div>
+
+    <!-- ========== 8. PERSIST ========== -->
+    <div class="section" style="width:100%">
+      <div class="section-label">Data Persistence</div>
+      <div class="row">
+        <div class="node db-node">
+          <span class="node-icon">💾</span>
+          <span class="node-text">SQLite Database (certverify.db)<span class="node-sub">Users · OTP Records · Refresh Tokens · Verification Records</span></span>
+        </div>
+        <div class="node persist-node">
+          <span class="node-icon">📂</span>
+          <span class="node-text">File Storage (uploads/)<span class="node-sub">Uploaded Certificate Images</span></span>
+        </div>
+        <div class="node persist-node">
+          <span class="node-icon">📜</span>
+          <span class="node-text">Audit Logs<span class="node-sub">Structured Logging · Error Tracking</span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- arrow -->
+    <div class="connector"><svg width="2" height="20"><line x1="1" y1="0" x2="1" y2="20" stroke="#cbd5e1" stroke-width="2"/></svg></div>
+    <div class="connector"><svg width="14" height="14"><polygon points="7,14 0,0 14,0" fill="#cbd5e1"/></svg></div>
+
+    <!-- ========== 9. RESPONSE ========== -->
+    <div class="node-wrap">
+      <div class="node user-node" style="min-width:400px">
+        <span class="node-icon">📊</span>
+        <span class="node-text">Result Returned to User<span class="node-sub">Verification Report with stage-by-stage breakdown, confidence %, and verdict</span></span>
+      </div>
+    </div>
+
+  </div><!-- /center-col -->
+
+  <div class="hdiv" style="margin-top:24px"></div>
+
+  <!-- TECH STACK FOOTER -->
+  <div style="text-align:center;margin-top:12px">
+    <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:#94a3b8;margin-bottom:8px">Technology Stack</div>
+    <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap">
+      <span style="background:#eef2ff;color:#4338ca;padding:5px 14px;border-radius:20px;font-size:11px;font-weight:600">FastAPI</span>
+      <span style="background:#ecfdf5;color:#059669;padding:5px 14px;border-radius:20px;font-size:11px;font-weight:600">React 18</span>
+      <span style="background:#fef3c7;color:#92400e;padding:5px 14px;border-radius:20px;font-size:11px;font-weight:600">TensorFlow / ResNet50</span>
+      <span style="background:#fce7f3;color:#9d174d;padding:5px 14px;border-radius:20px;font-size:11px;font-weight:600">Tesseract OCR</span>
+      <span style="background:#f0fdf4;color:#166534;padding:5px 14px;border-radius:20px;font-size:11px;font-weight:600">SQLAlchemy + SQLite</span>
+      <span style="background:#ede9fe;color:#5b21b6;padding:5px 14px;border-radius:20px;font-size:11px;font-weight:600">JWT (python-jose)</span>
+      <span style="background:#fff7ed;color:#9a3412;padding:5px 14px;border-radius:20px;font-size:11px;font-weight:600">ImageHash (pHash)</span>
+      <span style="background:#f1f5f9;color:#334155;padding:5px 14px;border-radius:20px;font-size:11px;font-weight:600">Docker</span>
+    </div>
+  </div>
+
+</div><!-- /flowchart -->
+
+<!-- html2canvas CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+async function downloadPNG() {
+  const btn = document.querySelector('.toolbar');
+  btn.style.display = 'none';
+
+  const el = document.getElementById('flowchart');
+  const canvas = await html2canvas(el, {
+    scale: 3,
+    useCORS: true,
+    backgroundColor: '#ffffff',
+    logging: false,
+  });
+
+  btn.style.display = '';
+
+  const link = document.createElement('a');
+  link.download = 'CertVerify_Pro_System_Flowchart.png';
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+}
+</script>
+
+</body>
+</html>

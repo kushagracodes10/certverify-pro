@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="CertVerify Pro — AI-Powered Certificate Authentication Platform.">
+  <meta name="theme-color" content="#1a1f3a">
+  <title>CertVerify Pro — Certificate Authentication System</title>
+  <link rel="stylesheet" href="/static/css/app.css">
+
+  <!-- React 18 -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+
+  <!-- React Router (need all 3 in correct order) -->
+  <script crossorigin src="https://unpkg.com/@remix-run/router@1/dist/router.umd.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-router@6/dist/umd/react-router.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-router-dom@6/dist/umd/react-router-dom.production.min.js"></script>
+
+  <style>
+    #app-loader {
+      position: fixed; inset: 0; z-index: 10000;
+      background: linear-gradient(135deg, #1a1f3a, #0f3460);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      color: white; font-family: 'Inter', system-ui, sans-serif;
+      transition: opacity 0.4s ease;
+    }
+    #app-loader.fade-out { opacity: 0; pointer-events: none; }
+    .loader-spinner {
+      width: 48px; height: 48px;
+      border: 4px solid rgba(255,255,255,0.1);
+      border-top-color: #00b4d8;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    .loader-logo {
+      width: 72px; height: 72px;
+      background: rgba(0,180,216,0.15); border-radius: 18px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 36px; margin-bottom: 20px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    }
+    .loader-title { font-size: 20px; font-weight: 800; margin-bottom: 8px; }
+    .loader-sub { font-size: 13px; opacity: 0.5; margin-bottom: 28px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <div id="app-loader">
+    <div class="loader-logo">🛡️</div>
+    <div class="loader-title">CertVerify Pro</div>
+    <div class="loader-sub">Loading application...</div>
+    <div class="loader-spinner"></div>
+  </div>
+
+  <div id="root"></div>
+
+  <script src="/static/js/app.jsx"></script>
+
+  <script>
+    function hideLoader() {
+      var loader = document.getElementById('app-loader');
+      if (loader) {
+        loader.classList.add('fade-out');
+        setTimeout(function() { loader.remove(); }, 400);
+      }
+    }
+    var observer = new MutationObserver(function() {
+      var root = document.getElementById('root');
+      if (root && root.children.length > 0) {
+        hideLoader();
+        observer.disconnect();
+      }
+    });
+    observer.observe(document.getElementById('root'), { childList: true, subtree: true });
+    setTimeout(hideLoader, 5000);
+  </script>
+</body>
+</html>

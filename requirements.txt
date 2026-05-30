@@ -1,0 +1,26 @@
+# CertVerify Pro — Python Dependencies
+# Pin all versions for reproducibility
+
+fastapi==0.135.3
+uvicorn==0.44.0
+python-multipart==0.0.24
+python-jose==3.4.0
+cryptography==44.0.3
+passlib==1.7.4
+bcrypt==4.3.0
+sqlalchemy==2.0.41
+aiosqlite==0.21.0
+aiofiles==24.1.0
+python-dotenv==1.1.0
+httpx==0.28.1
+jinja2==3.1.4
+
+# ML / AI
+tensorflow==2.21.0
+opencv-python==4.13.0.92
+pytesseract==0.3.13
+pandas==2.3.3
+numpy==2.3.2
+pillow==11.0.0
+imagehash==4.3.2
+thefuzz==0.22.1

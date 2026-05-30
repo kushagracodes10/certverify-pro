@@ -1,0 +1,24 @@
+version: '3.8'
+
+services:
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./uploads:/app/uploads
+      - ./resnetmodel.keras:/app/resnetmodel.keras:ro
+      - ./student_data_50.csv:/app/student_data_50.csv:ro
+      - ./jharkhand_universities.csv:/app/jharkhand_universities.csv:ro
+      - ./Authenticity_Validator:/app/Authenticity_Validator:ro
+    env_file:
+      - .env
+    environment:
+      - DATABASE_URL=sqlite:///./certverify.db
+      - SMTP_MODE=${SMTP_MODE:-console}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import httpx; r = httpx.get('http://localhost:8000/health'); r.raise_for_status()"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
